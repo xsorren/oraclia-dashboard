@@ -95,6 +95,34 @@ async function adminFetch<T>(
   return (options.unwrapData ? json.data : json) as T;
 }
 
+/**
+ * Resumen de reacciones con emoji del muro flash (GET admin-dashboard/reactions).
+ * Lo arma la función SQL `flash_reaction_stats` (migración 20261217213442 del repo oraclia).
+ * `reaction` es la clave del emoji (heart, pray…); ver lib/reactions.ts.
+ */
+export interface ReactionStats {
+  days: number | null;
+  total: number;
+  people: number;
+  answers_reacted: number;
+  answers_published: number;
+  answers_published_reacted: number;
+  by_reaction: Array<{ reaction: string; total: number }>;
+  /** Fecha en hora de Argentina (YYYY-MM-DD). Sólo días con reacciones. */
+  by_day: Array<{ day: string; total: number }>;
+  by_reader: Array<{ reader_id: string | null; display_name: string | null; total: number; answers: number }>;
+  top_answers: Array<{
+    answer_id: string;
+    question_id: string;
+    question: string | null;
+    reader_id: string | null;
+    reader_name: string | null;
+    answered_at: string;
+    total: number;
+    by_reaction: Record<string, number>;
+  }>;
+}
+
 export interface OverviewData {
   month: number;
   year: number;
@@ -684,6 +712,14 @@ export interface NotificationsBroadcastResult {
 // ─── API ─────────────────────────────────────────────────────────────────────
 
 export const adminApi = {
+  /** days = 7, 30, 90… o 0 para desde siempre. */
+  getReactionStats: (params: { days: number }) =>
+    adminFetch<ReactionStats>('GET', 'admin-dashboard/reactions', {
+      params: { days: params.days },
+      unwrapData: true,
+      errorMessage: 'No se pudo cargar el resumen de reacciones',
+    }),
+
   getCourse: () =>
     adminFetch<CourseAdminData>('GET', 'admin-dashboard/course', { unwrapData: true }),
 

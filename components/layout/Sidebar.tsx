@@ -12,6 +12,7 @@ import {
     LogOut,
     MessageCircle,
     Settings,
+    Smile,
     Sparkles,
     User,
     Users,
@@ -32,6 +33,7 @@ const navigation = [
   { name: 'Flash', href: '/consultas', icon: Zap },
   { name: 'Privadas', href: '/consultas/privadas', icon: MessageCircle },
   { name: 'Rep. Flash', href: '/consultas/flash-reportes', icon: Flag },
+  { name: 'Reacciones', href: '/reacciones', icon: Smile },
 ];
 
 interface SidebarProps {
